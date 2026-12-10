@@ -236,6 +236,52 @@ _ail_sync_xdg_config() {
 }
 
 # ==============================================================================
+# OpenCode 跨版本兼容
+# ==============================================================================
+# opencode 的 --model 在不同版本里位置不同：
+#   新版本：全局 flag      -> opencode --model provider/model
+#   v2.4.x：run 子命令 flag -> opencode run --model provider/model
+# 这里做一次探测，两种都能用。
+
+_ail_opencode_global_model() {
+    local bin="$1"
+    command "$bin" --help 2>/dev/null |
+        sed -n '/GLOBAL FLAGS/,/SUBCOMMANDS/p' |
+        grep -q -- '--model'
+}
+
+_ail_opencode_subcommand() {
+    case "${1:-}" in
+        run|serve|auth|models|session|mcp|agent|agents|upgrade|update|uninstall|\
+        debug|stats|api|acp|plugin|service|mini|completion|command|web|tui|export) return 0 ;;
+    esac
+    return 1
+}
+
+# 用法: _ail_opencode_run <proxy|direct> <bin> <model> [args...]
+_ail_opencode_run() {
+    local route="$1" bin="$2" model="$3"
+    shift 3
+
+    if _ail_opencode_subcommand "${1:-}"; then
+        if [ -n "$model" ]; then
+            _ail_run "$route" "$bin" "$1" --model "$model" "${@:2}"
+        else
+            _ail_run "$route" "$bin" "$@"
+        fi
+        return
+    fi
+
+    if [ -z "$model" ]; then
+        _ail_run "$route" "$bin" "$@"
+    elif _ail_opencode_global_model "$bin"; then
+        _ail_run "$route" "$bin" --model "$model" "$@"
+    else
+        _ail_run "$route" "$bin" run --model "$model" "$@"
+    fi
+}
+
+# ==============================================================================
 # 用户命令
 # ==============================================================================
 

@@ -336,15 +336,11 @@ def render_opencode(
         "            exit 127",
         "        fi",
     ]
-    if model:
-        lines.append(
-            f'        _ail_run {_q(entry.get("proxy", target.proxy_default))} "$_bin" '
-            f'--model {_q(f"{provider_name}/{model}")} "$@"'
-        )
-    else:
-        lines.append(
-            f'        _ail_run {_q(entry.get("proxy", target.proxy_default))} "$_bin" "$@"'
-        )
+    model_ref = f"{provider_name}/{model}" if model else ""
+    lines.append(
+        f'        _ail_opencode_run {_q(entry.get("proxy", target.proxy_default))} "$_bin" '
+        f'{_q(model_ref)} "$@"'
+    )
     lines += ["    )", "}", ""]
     return "\n".join(lines)
 
@@ -388,7 +384,7 @@ def render_opencode_bare(
         '        printf \'[ERROR] 未找到 opencode 运行包\\n\' >&2',
         "        return 1",
         "    fi",
-        '    _ail_run proxy "$_bin" "$@"',
+        '    _ail_opencode_run proxy "$_bin" "" "$@"',
         "}",
         "",
     ]
