@@ -309,6 +309,15 @@ def build_files(catalog: cat.Catalog, cfg: Dict[str, Any], platform: str = "bash
                 )
         except KeyError as exc:
             print(ui.yellow(f"跳过未知条目: {exc}"))
+
+    # 裸 opencode 入口：注入全部已整合 provider 的密钥
+    oc_entries = [e for e in cfgmod.target_entries(cfg) if e.get("tool") == "opencode"]
+    if oc_entries:
+        targets = {e["target"]: catalog.get(e["target"]) for e in oc_entries}
+        targets = {k: v for k, v in targets.items() if v is not None}
+        files["opencode.sh"] = rend.render_opencode_bare(
+            oc_entries, targets, rend.revision_of(oc_entries, None, "opencode")
+        )
     return files
 
 

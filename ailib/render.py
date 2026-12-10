@@ -349,6 +349,52 @@ def render_opencode(
     return "\n".join(lines)
 
 
+def render_opencode_bare(
+    entries: List[Dict[str, Any]],
+    targets: Dict[str, Target],
+    revision: str,
+) -> str:
+    """裸 opencode 入口：把本项目所有 provider 的密钥注入环境后启动。
+
+    opencode 的 provider 配置用 `{env:VAR}` 占位，密钥在运行时注入。
+    裸入口一次性注入全部 provider 的密钥，使得在 opencode TUI 里也能
+    直接切换到任何已整合的 provider。
+    """
+    lines = [
+        MARKER,
+        "# command : opencode",
+        "# target  : (裸入口，注入全部已整合 provider 的密钥)",
+        f"# version : {revision}",
+        "",
+        "#!/usr/bin/env bash",
+        "",
+        "opencode() {",
+        *BOOTSTRAP,
+    ]
+    for entry in entries:
+        target = targets.get(entry["target"])
+        if target is None:
+            continue
+        secret = entry.get("secret") or target.secret
+        if not secret:
+            continue
+        lines.append(f'    _k="$(_ail_secret {_q(secret)})"')
+        lines.append('    if [ -n "$_k" ]; then')
+        lines.append(f'        export {secret}="$_k"')
+        lines.append("    fi")
+    lines += [
+        '    _bin="$(_ail_resolve opencode)"',
+        '    if [ -z "$_bin" ]; then',
+        '        printf \'[ERROR] 未找到 opencode 运行包\\n\' >&2',
+        "        return 1",
+        "    fi",
+        '    _ail_run proxy "$_bin" "$@"',
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 # ==============================================================================
 # ZCode
 # ==============================================================================
