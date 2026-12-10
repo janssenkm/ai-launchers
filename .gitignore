@@ -1,0 +1,17 @@
+# 机密文件 —— 任何形式都不允许进仓库
+security.env
+*.security.env
+secrets.env
+*.env
+!security.env.example
+
+# 备份与临时文件
+*.bak
+*.bak.*
+*.tmp
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# 模型清单缓存（联机抓取结果，本地缓存即可）
+models-cache.json

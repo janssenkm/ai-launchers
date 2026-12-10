@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装自检依赖
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: 语法检查
+        run: |
+          python3 - <<'PY'
+          import ast, glob
+          for f in glob.glob("ailib/*.py") + ["wizard.py"]:
+              ast.parse(open(f, encoding="utf-8").read(), f)
+          print("python ok")
+          PY
+          bash -n runtime/ai-launchers.sh
+          bash -n install.sh
+          echo "bash ok"
+
+      - name: 冒烟测试
+        run: REPO_ROOT="$PWD" bash tests/smoke.sh
+
+      - name: 校验 provider 目录
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open("catalog/providers.json", encoding="utf-8"))
+          ts = d["targets"]
+          assert ts, "目录为空"
+          codes = [t["provider"] for t in ts]
+          for t in ts:
+              assert t["provider"].islower() and " " not in t["provider"], t["provider"]
+              assert t["provider_name"], t["id"]
+              assert t["plan"] in ("sub", "api"), t["id"]
+              assert t["region"] in ("cn", "global"), t["id"]
+          print(f"{len(ts)} 个 provider 组合，provider code 唯一: {len(set(codes)) == len(codes)}")
+          PY
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 容器内完整安装测试
+        run: bash tests/docker-test.sh

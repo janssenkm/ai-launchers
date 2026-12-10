@@ -1,0 +1,1878 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-10",
+  "notes": [
+    "一条 target = (厂商 provider, 计费形态 plan, 区域 region) 的一种产品形态。",
+    "plan=sub 表示订阅/套餐配额端点，plan=api 表示按量计费的开放平台端点；二者的 API Key 互不通用（厂商各自独立签发）。",
+    "region=cn 与 region=global 通常是不同域名、不同账号体系、不同账单，属于独立 target。",
+    "models 列表为静态基线，可用 `wizard.py models refresh` 联机刷新覆盖。",
+    "仅收录 LLM/文本模型；语音、TTS、视频、图像生成模型不纳入。"
+  ],
+  "targets": [
+    {
+      "id": "glm-sub-cn",
+      "provider": "glm",
+      "provider_label": "GLM",
+      "vendor_label": "智谱 AI",
+      "plan": "sub",
+      "region": "cn",
+      "provider_name": "GLM-CodingPlan(CN)",
+      "docs_url": "https://docs.bigmodel.cn/cn/coding-plan/tool/claude",
+      "plan_url": "https://www.bigmodel.cn/glm-coding",
+      "proxy_default": "direct",
+      "secret": "APIKEY_GLM_SUB",
+      "claude": {
+        "base_url": "https://open.bigmodel.cn/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "glm-5.4",
+        "sonnet": "glm-5.4",
+        "opus": "glm-5.4",
+        "haiku": "glm-5.3-flash",
+        "fable": "glm-5.4",
+        "max_context": 1000000,
+        "auto_compact": 512000,
+        "extra_env": {
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+          "DISABLE_TELEMETRY": "1",
+          "API_TIMEOUT_MS": "3000000"
+        }
+      },
+      "codex": {
+        "base_url": "https://open.bigmodel.cn/api/coding/paas/v4",
+        "wire_api": "responses",
+        "model": "glm-5.4",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://open.bigmodel.cn/api/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://open.bigmodel.cn/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "glm-5.4",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3-flash",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://open.bigmodel.cn/api/paas/v4/models",
+        "auth_env": "APIKEY_GLM_SUB",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "glm-api-cn",
+      "provider": "glm",
+      "provider_label": "GLM",
+      "vendor_label": "智谱 AI",
+      "plan": "api",
+      "region": "cn",
+      "provider_name": "GLM-开放平台(CN)",
+      "docs_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",
+      "plan_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "proxy_default": "direct",
+      "secret": "APIKEY_GLM_API",
+      "claude": {
+        "base_url": "https://open.bigmodel.cn/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "glm-5.4",
+        "sonnet": "glm-5.4",
+        "opus": "glm-5.4",
+        "haiku": "glm-5.3-flash",
+        "fable": "glm-5.4",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+          "DISABLE_TELEMETRY": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://open.bigmodel.cn/api/paas/v4",
+        "wire_api": "responses",
+        "model": "glm-5.4",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://open.bigmodel.cn/api/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://open.bigmodel.cn/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "glm-5.4",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3-flash",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.2",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.1",
+          "context": 200000
+        },
+        {
+          "id": "glm-5-turbo",
+          "context": 200000
+        },
+        {
+          "id": "glm-5",
+          "context": 200000
+        },
+        {
+          "id": "glm-4.7",
+          "context": 200000
+        },
+        {
+          "id": "glm-4.6",
+          "context": 200000
+        },
+        {
+          "id": "glm-4.5-air",
+          "context": 128000
+        },
+        {
+          "id": "glm-4-long",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://open.bigmodel.cn/api/paas/v4/models",
+        "auth_env": "APIKEY_GLM_API",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "zai-sub-global",
+      "provider": "zai",
+      "provider_label": "ZAI",
+      "vendor_label": "智谱 Z.AI",
+      "plan": "sub",
+      "region": "global",
+      "provider_name": "ZAI-GLMCodingPlan(Global)",
+      "docs_url": "https://docs.z.ai/devpack/tool/claude",
+      "plan_url": "https://z.ai/subscribe",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_ZAI_SUB",
+      "claude": {
+        "base_url": "https://api.z.ai/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "glm-5.4",
+        "sonnet": "glm-5.4",
+        "opus": "glm-5.4",
+        "haiku": "glm-5.3-flash",
+        "fable": "glm-5.4",
+        "max_context": 1000000,
+        "auto_compact": 512000,
+        "extra_env": {
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+          "DISABLE_TELEMETRY": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.z.ai/api/coding/paas/v4",
+        "wire_api": "responses",
+        "model": "glm-5.4",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.z.ai/api/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.z.ai/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "glm-5.4",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3-flash",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.z.ai/api/paas/v4/models",
+        "auth_env": "APIKEY_ZAI_SUB",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "zai-api-global",
+      "provider": "zai",
+      "provider_label": "ZAI",
+      "vendor_label": "智谱 Z.AI",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "ZAI-开放平台(Global)",
+      "docs_url": "https://docs.z.ai/api-reference/introduction",
+      "plan_url": "https://docs.z.ai/guides/overview/pricing",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_ZAI_API",
+      "claude": {
+        "base_url": "https://api.z.ai/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "glm-5.4",
+        "sonnet": "glm-5.4",
+        "opus": "glm-5.4",
+        "haiku": "glm-5.3-flash",
+        "fable": "glm-5.4",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+          "DISABLE_TELEMETRY": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.z.ai/api/paas/v4",
+        "wire_api": "responses",
+        "model": "glm-5.4",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.z.ai/api/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.z.ai/api/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "glm-5.4",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3",
+          "context": 1000000
+        },
+        {
+          "id": "glm-5.3-flash",
+          "context": 1000000
+        },
+        {
+          "id": "glm-4.7",
+          "context": 200000
+        },
+        {
+          "id": "glm-4.6",
+          "context": 200000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.z.ai/api/paas/v4/models",
+        "auth_env": "APIKEY_ZAI_API",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "kimi-sub-cn",
+      "provider": "kimi",
+      "provider_label": "Kimi",
+      "vendor_label": "月之暗面",
+      "plan": "sub",
+      "region": "cn",
+      "provider_name": "Kimi-CodingPlan(CN)",
+      "docs_url": "https://www.kimi.com/code/docs/third-party-tools/claude-code",
+      "plan_url": "https://www.kimi.com/zh-cn/help/membership/membership-pricing",
+      "proxy_default": "direct",
+      "secret": "APIKEY_KIMI_SUB_CN",
+      "claude": {
+        "base_url": "https://api.kimi.com/coding",
+        "auth_env": "ANTHROPIC_API_KEY",
+        "auth_style": "x-api-key",
+        "model": "k3.1-pro",
+        "sonnet": "k3.1-pro",
+        "opus": "k3.1-pro",
+        "haiku": "k3.1-pro",
+        "fable": "k3.1-pro",
+        "max_context": 1048576,
+        "auto_compact": 262144,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "k3.1-pro",
+          "CLAUDE_CODE_EFFORT_LEVEL": "high"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.kimi.com/coding/v1",
+        "wire_api": "responses",
+        "model": "k3.1-pro",
+        "model_context_window": 1048576,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.kimi.com/coding/v1"
+      },
+      "agy": {
+        "base_url": "https://api.kimi.com/coding",
+        "auth_env": "ANTHROPIC_API_KEY"
+      },
+      "models": [
+        {
+          "id": "k3.1-pro",
+          "context": 1048576
+        },
+        {
+          "id": "k3.1-pro-highspeed",
+          "context": 1048576
+        },
+        {
+          "id": "k3",
+          "context": 1048576,
+          "note": "2026-12-18 退订"
+        },
+        {
+          "id": "k3-256k",
+          "context": 262144,
+          "note": "2026-12-18 退订"
+        },
+        {
+          "id": "kimi-for-coding",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-for-coding-highspeed",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.kimi.com/coding/v1/models",
+        "auth_env": "APIKEY_KIMI_SUB_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "kimi-sub-global",
+      "provider": "kimi",
+      "provider_label": "Kimi",
+      "vendor_label": "月之暗面",
+      "plan": "sub",
+      "region": "global",
+      "provider_name": "Kimi-CodingPlan(Global)",
+      "docs_url": "https://www.kimi.com/code/docs/en/third-party-tools/claude-code",
+      "plan_url": "https://www.kimi.ai/help/membership/membership-pricing",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_KIMI_SUB_GLOBAL",
+      "claude": {
+        "base_url": "https://api.kimi.ai/coding",
+        "auth_env": "ANTHROPIC_API_KEY",
+        "auth_style": "x-api-key",
+        "model": "k3.1-pro",
+        "sonnet": "k3.1-pro",
+        "opus": "k3.1-pro",
+        "haiku": "k3.1-pro",
+        "fable": "k3.1-pro",
+        "max_context": 1048576,
+        "auto_compact": 262144,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "k3.1-pro",
+          "CLAUDE_CODE_EFFORT_LEVEL": "high"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.kimi.ai/coding/v1",
+        "wire_api": "responses",
+        "model": "k3.1-pro",
+        "model_context_window": 1048576,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.kimi.ai/coding/v1"
+      },
+      "agy": {
+        "base_url": "https://api.kimi.ai/coding",
+        "auth_env": "ANTHROPIC_API_KEY"
+      },
+      "models": [
+        {
+          "id": "k3.1-pro",
+          "context": 1048576
+        },
+        {
+          "id": "k3.1-pro-highspeed",
+          "context": 1048576
+        },
+        {
+          "id": "k3",
+          "context": 1048576,
+          "note": "2026-12-18 退订"
+        },
+        {
+          "id": "k3-256k",
+          "context": 262144,
+          "note": "2026-12-18 退订"
+        },
+        {
+          "id": "kimi-for-coding",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-for-coding-highspeed",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.kimi.ai/coding/v1/models",
+        "auth_env": "APIKEY_KIMI_SUB_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "kimi-api-cn",
+      "provider": "kimi",
+      "provider_label": "Kimi",
+      "vendor_label": "月之暗面",
+      "plan": "api",
+      "region": "cn",
+      "provider_name": "Kimi-开放平台(CN)",
+      "docs_url": "https://platform.kimi.com/docs/api/overview",
+      "plan_url": "https://platform.kimi.com/docs/pricing/chat",
+      "proxy_default": "direct",
+      "secret": "APIKEY_KIMI_API_CN",
+      "claude": {
+        "base_url": "https://api.moonshot.cn/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "kimi-k3.1-pro",
+        "sonnet": "kimi-k3.1-pro",
+        "opus": "kimi-k3.1-pro",
+        "haiku": "kimi-k3.1-pro",
+        "fable": "kimi-k3.1-pro",
+        "max_context": 1048576,
+        "auto_compact": 1000000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "kimi-k3.1-pro",
+          "CLAUDE_CODE_EFFORT_LEVEL": "max"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.moonshot.cn/v1",
+        "wire_api": "responses",
+        "model": "kimi-k3.1-pro",
+        "model_context_window": 1048576,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.moonshot.cn/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.moonshot.cn/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "kimi-k3.1-pro",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-k3.1-pro-highspeed",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-k3",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-k2.7-code",
+          "context": 262144
+        },
+        {
+          "id": "kimi-k2.7-code-highspeed",
+          "context": 262144
+        },
+        {
+          "id": "kimi-k2.6",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.moonshot.cn/v1/models",
+        "auth_env": "APIKEY_KIMI_API_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "kimi-api-global",
+      "provider": "kimi",
+      "provider_label": "Kimi",
+      "vendor_label": "月之暗面",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "Kimi-开放平台(Global)",
+      "docs_url": "https://platform.kimi.ai/docs/api/overview",
+      "plan_url": "https://platform.kimi.ai/docs/api/overview",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_KIMI_API_GLOBAL",
+      "claude": {
+        "base_url": "https://api.moonshot.ai/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "kimi-k3.1-pro",
+        "sonnet": "kimi-k3.1-pro",
+        "opus": "kimi-k3.1-pro",
+        "haiku": "kimi-k3.1-pro",
+        "fable": "kimi-k3.1-pro",
+        "max_context": 1048576,
+        "auto_compact": 1000000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "kimi-k3.1-pro",
+          "CLAUDE_CODE_EFFORT_LEVEL": "max"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.moonshot.ai/v1",
+        "wire_api": "responses",
+        "model": "kimi-k3.1-pro",
+        "model_context_window": 1048576,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.moonshot.ai/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.moonshot.ai/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "kimi-k3.1-pro",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-k3.1-pro-highspeed",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-k3",
+          "context": 1048576
+        },
+        {
+          "id": "kimi-k2.7-code",
+          "context": 262144
+        },
+        {
+          "id": "kimi-k2.7-code-highspeed",
+          "context": 262144
+        },
+        {
+          "id": "kimi-k2.6",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.moonshot.ai/v1/models",
+        "auth_env": "APIKEY_KIMI_API_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "stepfun-sub-cn",
+      "provider": "stepfun",
+      "provider_label": "Stepfun",
+      "vendor_label": "阶跃星辰",
+      "plan": "sub",
+      "region": "cn",
+      "provider_name": "Stepfun-StepPlan(CN)",
+      "docs_url": "https://platform.stepfun.com/docs/zh/guides/developer/integrations/claude-code",
+      "plan_url": "https://platform.stepfun.com/docs/zh/step-plan/pricing",
+      "proxy_default": "direct",
+      "secret": "APIKEY_STEPFUN_SUB_CN",
+      "claude": {
+        "base_url": "https://api.stepfun.com/step_plan",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "step-5",
+        "sonnet": "step-5",
+        "opus": "step-5",
+        "haiku": "step-5",
+        "fable": "step-5",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "step-5",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.stepfun.com/step_plan/v1",
+        "wire_api": "responses",
+        "model": "step-5",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false,
+        "verified": false,
+        "note": "阶跃未提供官方 Codex 集成文档，/responses 兼容性未经厂商确认。"
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.stepfun.com/step_plan/v1"
+      },
+      "agy": {
+        "base_url": "https://api.stepfun.com/step_plan",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "step-5",
+          "context": 1000000
+        },
+        {
+          "id": "step-5-preview",
+          "context": 1000000
+        },
+        {
+          "id": "step-3.7-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash-2603",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.stepfun.com/step_plan/v1/models",
+        "auth_env": "APIKEY_STEPFUN_SUB_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "stepfun-sub-global",
+      "provider": "stepfun",
+      "provider_label": "Stepfun",
+      "vendor_label": "阶跃星辰",
+      "plan": "sub",
+      "region": "global",
+      "provider_name": "Stepfun-StepPlan(Global)",
+      "docs_url": "https://platform.stepfun.ai/docs/en/guides/developer/integrations/claude-code",
+      "plan_url": "https://platform.stepfun.ai/docs/en/step-plan/overview",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_STEPFUN_SUB_GLOBAL",
+      "claude": {
+        "base_url": "https://api.stepfun.ai/step_plan",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "step-5",
+        "sonnet": "step-5",
+        "opus": "step-5",
+        "haiku": "step-5",
+        "fable": "step-5",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "step-5",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.stepfun.ai/step_plan/v1",
+        "wire_api": "responses",
+        "model": "step-5",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false,
+        "verified": false,
+        "note": "阶跃未提供官方 Codex 集成文档，/responses 兼容性未经厂商确认。"
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.stepfun.ai/step_plan/v1"
+      },
+      "agy": {
+        "base_url": "https://api.stepfun.ai/step_plan",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "step-5",
+          "context": 1000000
+        },
+        {
+          "id": "step-5-preview",
+          "context": 1000000
+        },
+        {
+          "id": "step-3.7-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash-2603",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.stepfun.ai/step_plan/v1/models",
+        "auth_env": "APIKEY_STEPFUN_SUB_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "stepfun-api-cn",
+      "provider": "stepfun",
+      "provider_label": "Stepfun",
+      "vendor_label": "阶跃星辰",
+      "plan": "api",
+      "region": "cn",
+      "provider_name": "Stepfun-开放平台(CN)",
+      "docs_url": "https://platform.stepfun.com/docs/zh/guides/pricing/details",
+      "plan_url": "https://platform.stepfun.com/docs/zh/guides/pricing/details",
+      "proxy_default": "direct",
+      "secret": "APIKEY_STEPFUN_API_CN",
+      "claude": {
+        "base_url": "https://api.stepfun.com",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "step-5",
+        "sonnet": "step-5",
+        "opus": "step-5",
+        "haiku": "step-3.7-flash",
+        "fable": "step-5",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "step-5",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.stepfun.com/v1",
+        "wire_api": "responses",
+        "model": "step-5",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false,
+        "verified": false,
+        "note": "阶跃未提供官方 Codex 集成文档，/responses 兼容性未经厂商确认。"
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.stepfun.com/v1"
+      },
+      "agy": {
+        "base_url": "https://api.stepfun.com",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "step-5",
+          "context": 1000000
+        },
+        {
+          "id": "step-5-preview",
+          "context": 1000000
+        },
+        {
+          "id": "step-3.7-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash-2603",
+          "context": 262144
+        },
+        {
+          "id": "step-1o-turbo-vision",
+          "context": 32768
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.stepfun.com/v1/models",
+        "auth_env": "APIKEY_STEPFUN_API_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "stepfun-api-global",
+      "provider": "stepfun",
+      "provider_label": "Stepfun",
+      "vendor_label": "阶跃星辰",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "Stepfun-开放平台(Global)",
+      "docs_url": "https://platform.stepfun.ai/docs/en/step-plan/overview",
+      "plan_url": "https://platform.stepfun.ai/docs/en/step-plan/overview",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_STEPFUN_API_GLOBAL",
+      "claude": {
+        "base_url": "https://api.stepfun.ai",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "step-5",
+        "sonnet": "step-5",
+        "opus": "step-5",
+        "haiku": "step-3.7-flash",
+        "fable": "step-5",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "step-5",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.stepfun.ai/v1",
+        "wire_api": "responses",
+        "model": "step-5",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false,
+        "verified": false,
+        "note": "阶跃未提供官方 Codex 集成文档，/responses 兼容性未经厂商确认。"
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.stepfun.ai/v1"
+      },
+      "agy": {
+        "base_url": "https://api.stepfun.ai",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "step-5",
+          "context": 1000000
+        },
+        {
+          "id": "step-5-preview",
+          "context": 1000000
+        },
+        {
+          "id": "step-3.7-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash",
+          "context": 262144
+        },
+        {
+          "id": "step-3.5-flash-2603",
+          "context": 262144
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.stepfun.ai/v1/models",
+        "auth_env": "APIKEY_STEPFUN_API_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "arkc-sub-cn",
+      "provider": "arkc",
+      "provider_label": "ArkC",
+      "vendor_label": "火山引擎方舟",
+      "plan": "sub",
+      "region": "cn",
+      "provider_name": "Ark-CodingPlan(CN)",
+      "docs_url": "https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-ai-claude-code",
+      "plan_url": "https://ark.volcengine.com/region:cn-beijing/docs/coding-plan-personal-plan-overview",
+      "proxy_default": "direct",
+      "secret": "APIKEY_ARKC_SUB",
+      "claude": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/coding",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "ark-code-latest",
+        "sonnet": "doubao-seed-2.1-pro",
+        "opus": "doubao-seed-2.1-pro",
+        "haiku": "doubao-seed-2.1-lite",
+        "fable": "doubao-seed-2.1-pro",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "doubao-seed-2.1-pro",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/coding/v3",
+        "wire_api": "responses",
+        "model": "doubao-seed-2.1-pro",
+        "model_context_window": 1000000,
+        "requires_openai_auth": true
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://ark.cn-beijing.volces.com/api/coding/v1"
+      },
+      "agy": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/coding",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "ark-code-latest",
+          "context": 0,
+          "note": "路由模型，上下文由实际调度决定"
+        },
+        {
+          "id": "doubao-seed-evolving",
+          "context": 1024000
+        },
+        {
+          "id": "doubao-seed-2.1-pro",
+          "context": 1024000
+        },
+        {
+          "id": "doubao-seed-2.1-lite",
+          "context": 1024000
+        },
+        {
+          "id": "doubao-seed-2.0-mini",
+          "context": 256000
+        },
+        {
+          "id": "glm-5.4",
+          "context": 1024000
+        },
+        {
+          "id": "glm-5.3",
+          "context": 1024000
+        },
+        {
+          "id": "glm-5.3-flash",
+          "context": 1024000
+        },
+        {
+          "id": "deepseek-v4.1-flash",
+          "context": 1024000
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "context": 1024000
+        },
+        {
+          "id": "kimi-k3.1-pro",
+          "context": 1024000
+        },
+        {
+          "id": "kimi-k3",
+          "context": 1024000
+        },
+        {
+          "id": "kimi-k2.8-preview",
+          "context": 1024000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://ark.cn-beijing.volces.com/api/coding/v1/models",
+        "auth_env": "APIKEY_ARKC_SUB",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "arka-sub-cn",
+      "provider": "arka",
+      "provider_label": "ArkA",
+      "vendor_label": "火山引擎方舟",
+      "plan": "sub",
+      "region": "cn",
+      "provider_name": "Ark-AgentPlan(CN)",
+      "docs_url": "https://ark.volcengine.com/region:cn-beijing/docs/agent-plan-personal-claude-code",
+      "plan_url": "https://ark.volcengine.com/region:cn-beijing/docs/agent-plan-personal-plan-overview",
+      "proxy_default": "direct",
+      "secret": "APIKEY_ARKA_SUB",
+      "claude": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/plan",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "ark-code-latest",
+        "sonnet": "doubao-seed-2.1-pro",
+        "opus": "doubao-seed-2.1-pro",
+        "haiku": "doubao-seed-2.1-lite",
+        "fable": "doubao-seed-2.1-pro",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "doubao-seed-2.1-pro",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/plan/v3",
+        "wire_api": "responses",
+        "model": "doubao-seed-2.1-pro",
+        "model_context_window": 1000000,
+        "requires_openai_auth": true
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://ark.cn-beijing.volces.com/api/plan/v1"
+      },
+      "agy": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/plan",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "ark-code-latest",
+          "context": 0,
+          "note": "路由模型，上下文由实际调度决定"
+        },
+        {
+          "id": "doubao-seed-evolving",
+          "context": 1024000
+        },
+        {
+          "id": "doubao-seed-2.1-pro",
+          "context": 1024000
+        },
+        {
+          "id": "doubao-seed-2.1-lite",
+          "context": 1024000
+        },
+        {
+          "id": "doubao-seed-2.0-mini",
+          "context": 256000
+        },
+        {
+          "id": "glm-5.4",
+          "context": 1024000
+        },
+        {
+          "id": "glm-5.3",
+          "context": 1024000
+        },
+        {
+          "id": "glm-5.3-flash",
+          "context": 1024000
+        },
+        {
+          "id": "deepseek-v4.1-flash",
+          "context": 1024000
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "context": 1024000
+        },
+        {
+          "id": "kimi-k3.1-pro",
+          "context": 1024000
+        },
+        {
+          "id": "kimi-k3",
+          "context": 1024000
+        },
+        {
+          "id": "kimi-k2.8-preview",
+          "context": 1024000
+        },
+        {
+          "id": "minimax-m4",
+          "context": 1049000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://ark.cn-beijing.volces.com/api/plan/v1/models",
+        "auth_env": "APIKEY_ARKA_SUB",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "minimax-sub-cn",
+      "provider": "minimax",
+      "provider_label": "MiniMax",
+      "vendor_label": "MiniMax",
+      "plan": "sub",
+      "region": "cn",
+      "provider_name": "MiniMax-MPlan(CN)",
+      "docs_url": "https://platform.minimax.cn/docs/m-plan/claude-code",
+      "plan_url": "https://www.minimax.cn/m-plan",
+      "proxy_default": "direct",
+      "secret": "APIKEY_MINIMAX_SUB_CN",
+      "claude": {
+        "base_url": "https://api.minimax.cn/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "MiniMax-M4",
+        "sonnet": "MiniMax-M4",
+        "opus": "MiniMax-M4",
+        "haiku": "MiniMax-M3.1-Flash",
+        "fable": "MiniMax-M4",
+        "max_context": 1000000,
+        "auto_compact": 524288,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "MiniMax-M4",
+          "CLAUDE_CODE_EFFORT_LEVEL": "max"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.minimax.cn/v1",
+        "wire_api": "responses",
+        "model": "MiniMax-M4",
+        "model_context_window": 524288,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.minimax.cn/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.minimax.cn/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "MiniMax-M4",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3.1-Flash",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.minimax.cn/v1/models",
+        "auth_env": "APIKEY_MINIMAX_SUB_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "minimax-sub-global",
+      "provider": "minimax",
+      "provider_label": "MiniMax",
+      "vendor_label": "MiniMax",
+      "plan": "sub",
+      "region": "global",
+      "provider_name": "MiniMax-MPlan(Global)",
+      "docs_url": "https://platform.minimax.io/docs/m-plan/claude-code",
+      "plan_url": "https://www.minimax.io/m-plan",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_MINIMAX_SUB_GLOBAL",
+      "claude": {
+        "base_url": "https://api.minimax.io/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "MiniMax-M4",
+        "sonnet": "MiniMax-M4",
+        "opus": "MiniMax-M4",
+        "haiku": "MiniMax-M3.1-Flash",
+        "fable": "MiniMax-M4",
+        "max_context": 1000000,
+        "auto_compact": 524288,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "MiniMax-M4",
+          "CLAUDE_CODE_EFFORT_LEVEL": "max"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.minimax.io/v1",
+        "wire_api": "responses",
+        "model": "MiniMax-M4",
+        "model_context_window": 524288,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.minimax.io/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.minimax.io/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "MiniMax-M4",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3.1-Flash",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.minimax.io/v1/models",
+        "auth_env": "APIKEY_MINIMAX_SUB_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "minimax-api-cn",
+      "provider": "minimax",
+      "provider_label": "MiniMax",
+      "vendor_label": "MiniMax",
+      "plan": "api",
+      "region": "cn",
+      "provider_name": "MiniMax-开放平台(CN)",
+      "docs_url": "https://platform.minimax.cn/docs/api-reference/text-anthropic-api",
+      "plan_url": "https://platform.minimax.cn/docs/pricing/overview",
+      "proxy_default": "direct",
+      "secret": "APIKEY_MINIMAX_API_CN",
+      "claude": {
+        "base_url": "https://api.minimax.cn/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "MiniMax-M4",
+        "sonnet": "MiniMax-M4",
+        "opus": "MiniMax-M4",
+        "haiku": "MiniMax-M3.1-Flash",
+        "fable": "MiniMax-M4",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "MiniMax-M4"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.minimax.cn/v1",
+        "wire_api": "responses",
+        "model": "MiniMax-M4",
+        "model_context_window": 524288,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.minimax.cn/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.minimax.cn/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "MiniMax-M4",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3.1-Flash",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.minimax.cn/v1/models",
+        "auth_env": "APIKEY_MINIMAX_API_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "minimax-api-global",
+      "provider": "minimax",
+      "provider_label": "MiniMax",
+      "vendor_label": "MiniMax",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "MiniMax-开放平台(Global)",
+      "docs_url": "https://platform.minimax.io/docs/api-reference/text-anthropic-api",
+      "plan_url": "https://platform.minimax.io/docs/pricing/overview",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_MINIMAX_API_GLOBAL",
+      "claude": {
+        "base_url": "https://api.minimax.io/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "MiniMax-M4",
+        "sonnet": "MiniMax-M4",
+        "opus": "MiniMax-M4",
+        "haiku": "MiniMax-M3.1-Flash",
+        "fable": "MiniMax-M4",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "MiniMax-M4"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.minimax.io/v1",
+        "wire_api": "responses",
+        "model": "MiniMax-M4",
+        "model_context_window": 524288,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.minimax.io/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.minimax.io/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "MiniMax-M4",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3.1-Flash",
+          "context": 1000000
+        },
+        {
+          "id": "MiniMax-M3",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.minimax.io/v1/models",
+        "auth_env": "APIKEY_MINIMAX_API_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "deepseek-api-global",
+      "provider": "deepseek",
+      "provider_label": "DeepSeek",
+      "vendor_label": "DeepSeek",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "DeepSeek-按量(Global)",
+      "docs_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "plan_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_DEEPSEEK_API",
+      "claude": {
+        "base_url": "https://api.deepseek.com/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "both",
+        "model": "deepseek-flash",
+        "sonnet": "deepseek-flash",
+        "opus": "deepseek-v4-pro",
+        "haiku": "deepseek-flash",
+        "fable": "deepseek-v4-pro",
+        "max_context": 1000000,
+        "auto_compact": 786432,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek-flash"
+        }
+      },
+      "codex": {
+        "base_url": "https://api.deepseek.com",
+        "wire_api": "responses",
+        "model": "deepseek-v4-pro",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.deepseek.com/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://api.deepseek.com/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "deepseek-flash",
+          "context": 1000000
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.deepseek.com/models",
+        "auth_env": "APIKEY_DEEPSEEK_API",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "qwen-api-cn",
+      "provider": "qwen",
+      "provider_label": "Qwen",
+      "vendor_label": "阿里云百炼",
+      "plan": "api",
+      "region": "cn",
+      "provider_name": "Qwen-百炼按量(CN)",
+      "docs_url": "https://docs.bailian.console.aliyun.com/zh/model-studio/base-url",
+      "plan_url": "https://help.aliyun.com/zh/document_detail/3183275.html",
+      "proxy_default": "direct",
+      "secret": "APIKEY_QWEN_API_CN",
+      "claude": {
+        "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "qwen3.7-plus",
+        "sonnet": "qwen3.7-plus",
+        "opus": "qwen4-max",
+        "haiku": "qwen3.8-flash",
+        "fable": "qwen4-max",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "qwen3.7-plus"
+        }
+      },
+      "codex": {
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "wire_api": "responses",
+        "model": "qwen3.7-plus",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://dashscope.aliyuncs.com/apps/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "qwen4-max",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.8-max",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.8-flash",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.7-plus",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.7-max",
+          "context": 1000000
+        },
+        {
+          "id": "qwen-long",
+          "context": 10000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/models",
+        "auth_env": "APIKEY_QWEN_API_CN",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "qwen-api-global",
+      "provider": "qwen",
+      "provider_label": "Qwen",
+      "vendor_label": "阿里云百炼",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "Qwen-百炼按量(Global)",
+      "docs_url": "https://docs.bailian.console.aliyun.com/zh/model-studio/base-url",
+      "plan_url": "https://help.aliyun.com/zh/document_detail/3183275.html",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_QWEN_API_GLOBAL",
+      "claude": {
+        "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN",
+        "auth_style": "bearer",
+        "model": "qwen3.7-plus",
+        "sonnet": "qwen3.7-plus",
+        "opus": "qwen4-max",
+        "haiku": "qwen3.8-flash",
+        "fable": "qwen4-max",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_SUBAGENT_MODEL": "qwen3.7-plus"
+        }
+      },
+      "codex": {
+        "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "wire_api": "responses",
+        "model": "qwen3.7-plus",
+        "model_context_window": 1000000,
+        "requires_openai_auth": false
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1"
+      },
+      "agy": {
+        "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic",
+        "auth_env": "ANTHROPIC_AUTH_TOKEN"
+      },
+      "models": [
+        {
+          "id": "qwen4-max",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.8-max",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.8-flash",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.7-plus",
+          "context": 1000000
+        },
+        {
+          "id": "qwen3.7-max",
+          "context": 1000000
+        },
+        {
+          "id": "qwen-long",
+          "context": 10000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models",
+        "auth_env": "APIKEY_QWEN_API_GLOBAL",
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "anthropic-api-global",
+      "provider": "anthropic",
+      "provider_label": "Anthropic",
+      "vendor_label": "Anthropic",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "Anthropic-API(Global)",
+      "docs_url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "plan_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_ANTHROPIC_API",
+      "claude": {
+        "base_url": "https://api.anthropic.com",
+        "auth_env": "ANTHROPIC_API_KEY",
+        "auth_style": "x-api-key",
+        "model": "claude-opus-5-5",
+        "sonnet": "claude-sonnet-5-5",
+        "opus": "claude-opus-5-5",
+        "haiku": "claude-haiku-5-5",
+        "fable": "claude-fable-5-2",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": null,
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.anthropic.com/v1"
+      },
+      "agy": {
+        "base_url": "https://api.anthropic.com",
+        "auth_env": "ANTHROPIC_API_KEY"
+      },
+      "models": [
+        {
+          "id": "claude-fable-5-2",
+          "context": 1000000
+        },
+        {
+          "id": "claude-opus-5-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-opus-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-opus-4-8",
+          "context": 1000000
+        },
+        {
+          "id": "claude-opus-4-7",
+          "context": 1000000
+        },
+        {
+          "id": "claude-opus-4-6",
+          "context": 1000000
+        },
+        {
+          "id": "claude-opus-4-5",
+          "context": 200000
+        },
+        {
+          "id": "claude-sonnet-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-sonnet-4-6",
+          "context": 1000000
+        },
+        {
+          "id": "claude-haiku-4-5",
+          "context": 200000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.anthropic.com/v1/models",
+        "auth_env": "APIKEY_ANTHROPIC_API",
+        "auth_style": "x-api-key"
+      }
+    },
+    {
+      "id": "anthropic-sub-global",
+      "provider": "anthropic",
+      "provider_label": "Anthropic",
+      "vendor_label": "Anthropic",
+      "plan": "sub",
+      "region": "global",
+      "provider_name": "Anthropic-订阅(Global)",
+      "docs_url": "https://code.claude.com/docs/en/costs",
+      "plan_url": "https://claude.com/pricing",
+      "proxy_default": "proxy",
+      "secret": null,
+      "claude": {
+        "base_url": "https://api.anthropic.com",
+        "auth_env": null,
+        "auth_style": "session",
+        "model": "claude-opus-5-5",
+        "sonnet": "claude-sonnet-5-5",
+        "opus": "claude-opus-5-5",
+        "haiku": "claude-haiku-5-5",
+        "fable": "claude-fable-5-2",
+        "max_context": 1000000,
+        "auto_compact": 800000,
+        "extra_env": {
+          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+      },
+      "codex": null,
+      "opencode": {
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "base_url": "https://api.anthropic.com/v1"
+      },
+      "agy": {
+        "base_url": "https://api.anthropic.com",
+        "auth_env": null
+      },
+      "models": [
+        {
+          "id": "claude-opus-5-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "context": 1000000
+        },
+        {
+          "id": "claude-fable-5-2",
+          "context": 1000000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.anthropic.com/v1/models",
+        "auth_env": null,
+        "auth_style": "x-api-key"
+      }
+    },
+    {
+      "id": "gptplus-sub-global",
+      "provider": "gptplus",
+      "provider_label": "GPTPlus",
+      "vendor_label": "OpenAI",
+      "plan": "sub",
+      "region": "global",
+      "provider_name": "ChatGPT-Plus/Team(Global)",
+      "docs_url": "https://learn.chatgpt.com/docs/auth",
+      "plan_url": "https://chatgpt.com/pricing",
+      "proxy_default": "proxy",
+      "secret": null,
+      "claude": null,
+      "codex": {
+        "base_url": null,
+        "wire_api": "responses",
+        "model": "gpt-6.2-sol",
+        "model_context_window": 1050000,
+        "requires_openai_auth": true,
+        "device_auth": true,
+        "note": "使用 `codex login --device-auth` 设备授权登录，无需 API Key。复用已有的 ~/.codex/plus 工作区，直接继承现有登录态。",
+        "home": "$HOME/.codex/plus"
+      },
+      "opencode": null,
+      "agy": null,
+      "models": [
+        {
+          "id": "gpt-6.2-astra",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6-astra",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6-luna",
+          "context": 1050000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.openai.com/v1/models",
+        "auth_env": null,
+        "auth_style": "bearer"
+      }
+    },
+    {
+      "id": "openai-api-global",
+      "provider": "openai",
+      "provider_label": "OpenAI",
+      "vendor_label": "OpenAI",
+      "plan": "api",
+      "region": "global",
+      "provider_name": "OpenAI-API(Global)",
+      "docs_url": "https://developers.openai.com/api/docs/models",
+      "plan_url": "https://developers.openai.com/api/docs/pricing",
+      "proxy_default": "proxy",
+      "secret": "APIKEY_OPENAI_API",
+      "claude": null,
+      "codex": {
+        "base_url": "https://api.openai.com/v1",
+        "wire_api": "responses",
+        "model": "gpt-6.2-sol",
+        "model_context_window": 1050000,
+        "requires_openai_auth": true
+      },
+      "opencode": {
+        "package": "@opencode/ai/providers/openai-compatible",
+        "base_url": "https://api.openai.com/v1"
+      },
+      "agy": null,
+      "models": [
+        {
+          "id": "gpt-6.2-astra",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6-astra",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-6-luna",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-5.5",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-5.4",
+          "context": 1050000
+        },
+        {
+          "id": "gpt-5.3-codex",
+          "context": 400000,
+          "note": "已废弃"
+        },
+        {
+          "id": "gpt-5.2",
+          "context": 400000
+        },
+        {
+          "id": "gpt-5.1",
+          "context": 400000
+        },
+        {
+          "id": "gpt-5",
+          "context": 400000
+        },
+        {
+          "id": "gpt-4.1",
+          "context": 400000
+        },
+        {
+          "id": "gpt-4o",
+          "context": 128000
+        },
+        {
+          "id": "o3",
+          "context": 400000
+        }
+      ],
+      "models_endpoint": {
+        "url": "https://api.openai.com/v1/models",
+        "auth_env": "APIKEY_OPENAI_API",
+        "auth_style": "bearer"
+      }
+    }
+  ]
+}
