@@ -68,12 +68,31 @@ def opencode_provider_name(entry: Dict[str, Any], target: Target) -> str:
     return target.provider_name if index == 0 else f"{target.provider_name}-{index}"
 
 
+#: opencode 输出 token 上限的安全值（超过会被部分网关拒绝，如 GLM 上限 131072）
+OPENCODE_OUTPUT_CAP = 65536
+
+
+def _output_limit(model: Dict[str, Any]) -> int:
+    ctx = int(model.get("context") or 0)
+    explicit = int(model.get("output") or 0)
+    if explicit:
+        return explicit
+    return min(ctx // 4, OPENCODE_OUTPUT_CAP) if ctx else 32768
+
+
 def opencode_provider_fragment(
     entry: Dict[str, Any],
     target: Target,
     secret: Optional[str],
+    api_key: Optional[str] = None,
+    secret_mode: str = "literal",
 ) -> Tuple[str, Dict[str, Any]]:
-    """构造 opencode 的 provider 条目。返回 (provider 键, 条目)。"""
+    """构造 opencode 的 provider 条目。返回 (provider 键, 条目)。
+
+    secret_mode:
+        literal -> 明文写入 api_key（与该配置文件里既有的 provider 一致）
+        env    -> 写 {env:VAR} 占位，密钥由启动脚本在运行时注入
+    """
     cfg = target.tool_block("opencode") or {}
     name = opencode_provider_name(entry, target)
 
@@ -84,7 +103,7 @@ def opencode_provider_fragment(
         models[mid] = {
             "modelID": mid,
             "name": mid,
-            "limit": {"context": ctx, "output": ctx // 4 if ctx else 32768},
+            "limit": {"context": ctx, "output": _output_limit(m)},
             "capabilities": {"tools": True, "input": ["text"], "output": ["text"]},
         }
 
@@ -93,8 +112,11 @@ def opencode_provider_fragment(
         "package": cfg.get("package", "@opencode/ai/providers/anthropic-compatible"),
         "settings": {"baseURL": cfg.get("base_url")},
     }
-    if secret:
-        # opencode 支持 {env:VAR} 插值，密钥因此不必落在配置文件里
+    if secret_mode == "env" and secret:
+        provider["settings"]["apiKey"] = "{env:" + secret + "}"
+    elif api_key:
+        provider["settings"]["apiKey"] = api_key
+    elif secret:
         provider["settings"]["apiKey"] = "{env:" + secret + "}"
     if models:
         provider["models"] = models

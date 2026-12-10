@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shlex
 from typing import Any, Dict, List, Optional
 
@@ -199,6 +200,11 @@ def render_codex(
     extra = " --dangerously-bypass-approvals-and-sandbox" if skip_permissions else ""
     route = entry.get("proxy", target.proxy_default)
     if device_auth:
+        # 设备授权没有 API Key，模型只能通过命令行指定；
+        # 同时不写 config.toml，避免覆盖用户已有工作区里的 MCP / 项目信任配置。
+        model = entry.get("model") or cfg.get("model")
+        if model:
+            extra += f" --model {_q(model)}"
         lines += [
             '        if [ ! -f "$_home/auth.json" ]; then',
             '            printf \'[提示] 首次使用需要设备授权登录，正在执行: codex login --device-auth\\n\' >&2',
@@ -208,6 +214,95 @@ def render_codex(
     lines.append(f'        _ail_run {_q(route)} "$_bin"{extra} "$@"')
     lines += ["    )", "}", ""]
     return "\n".join(lines)
+
+
+def _expand_home(path: str) -> str:
+    """把 $HOME / ~ 展开成真实路径。"""
+    real = os.path.expanduser("~")
+    if path.startswith("$HOME"):
+        path = real + path[len("$HOME") :]
+    return os.path.expanduser(path)
+
+
+def codex_home_path(entry: Dict[str, Any], target: Target) -> str:
+    """CODEX_HOME 的绝对路径（config.toml 里不能写 $HOME）。"""
+    cfg = target.tool_block("codex") or {}
+    home = cfg.get("home")
+    if not home:
+        slug = f"{target.provider}-{target.plan}-{target.region}"
+        home = f"$HOME/.codex/ai/{slug}"
+    return _expand_home(home)
+
+
+def render_codex_models_json(entry: Dict[str, Any], target: Target) -> str:
+    """生成 Codex 的模型目录 (model_catalog_json)。
+
+    Codex 只认识自家模型目录里的 slug；第三方模型不在目录里时，
+    会退回 fallback 元数据（上下文窗口、输出上限都是猜的）。
+    这里为 provider 的模型补一份目录，让 Codex 拿到正确的窗口信息。
+    """
+    slug = f"{target.provider}-{target.plan}-{target.region}"
+    models = []
+    for m in target.models:
+        ctx = int(m.get("context") or 0)
+        if ctx <= 0:
+            continue
+        models.append(
+            {
+                "slug": m["id"],
+                "display_name": m["id"],
+                "description": f"{target.provider_name} {m['id']}",
+                "default_reasoning_level": "medium",
+                "supported_reasoning_levels": [
+                    {"effort": "low", "description": "Low"},
+                    {"effort": "medium", "description": "Medium"},
+                    {"effort": "high", "description": "High"},
+                ],
+                "shell_type": "unified_exec",
+                "visibility": "list",
+                "supported_in_api": True,
+                "priority": 1,
+                "context_window": ctx,
+                "max_context_window": ctx,
+                "effective_context_window_percent": 95,
+                "max_output_tokens": min(ctx // 4, 131072),
+                "input_modalities": ["text"],
+                "support_verbosity": True,
+                "default_verbosity": "low",
+                "truncation_policy": {"mode": "tokens", "limit": 10000},
+                "apply_patch_tool_type": "freeform",
+                "web_search_tool_type": "text_and_image",
+                "tool_mode": "code_mode_only",
+                "default_reasoning_summary": "none",
+                "use_responses_lite": False,
+                "supports_reasoning_effort_updates": True,
+                "supports_search_tool": False,
+                "supports_experimental_context": False,
+                "supports_image_detail_original": False,
+                "node_repl_auto_review_required": False,
+                "node_repl_disabled": True,
+                "multi_agent_reasoning_effort": "high",
+                "multi_agent_version": "v2",
+                "include_skills_usage_instructions": False,
+                "include_plugin_usage_instructions": False,
+                "include_apps_usage_instructions": False,
+                "availability_nux": None,
+                "upgrade": None,
+                "available_access_programs": {
+                    "cyber": ["standard"],
+                    "daybreak_availability": "unavailable_for_model",
+                },
+                "additional_speed_tiers": [],
+                "service_tiers": [],
+                "comp_hash": "",
+                "experimental_supported_tools": [],
+                "base_instructions": (
+                    "You are a coding agent. Follow the user instructions and use the "
+                    "available tools to complete the task."
+                ),
+            }
+        )
+    return json.dumps({"models": models}, ensure_ascii=False, indent=2) + "\n"
 
 
 def render_codex_toml(entry: Dict[str, Any], target: Target) -> str:
@@ -228,6 +323,8 @@ def render_codex_toml(entry: Dict[str, Any], target: Target) -> str:
     lines.append("model_reasoning_effort = \"medium\"")
     if window:
         lines.append(f"model_context_window = {window}")
+    catalog_path = f"{codex_home_path(entry, target)}/models.json"
+    lines.append(f"model_catalog_json = {_toml_str(catalog_path)}")
     base_url = cfg.get("base_url")
     if base_url and secret:
         lines.append(f"model_provider = {_toml_str(slug)}")
@@ -308,6 +405,7 @@ def render_opencode(
     command: str,
     revision: str,
     skip_permissions: bool = True,
+    standalone: bool = False,
 ) -> str:
     """OpenCode 不做目录隔离：provider 整合进宿主的全局配置，命令只负责选定模型。"""
     secret = entry.get("secret") or target.secret
@@ -337,9 +435,10 @@ def render_opencode(
         "        fi",
     ]
     model_ref = f"{provider_name}/{model}" if model else ""
+    # 密钥用 {env:} 占位时，共享后台服务拿不到环境变量，必须起独立实例
     lines.append(
         f'        _ail_opencode_run {_q(entry.get("proxy", target.proxy_default))} "$_bin" '
-        f'{_q(model_ref)} "$@"'
+        f'{_q(model_ref)} {"1" if standalone else "0"} "$@"'
     )
     lines += ["    )", "}", ""]
     return "\n".join(lines)
@@ -349,6 +448,7 @@ def render_opencode_bare(
     entries: List[Dict[str, Any]],
     targets: Dict[str, Target],
     revision: str,
+    standalone: bool = False,
 ) -> str:
     """裸 opencode 入口：把本项目所有 provider 的密钥注入环境后启动。
 
@@ -384,7 +484,7 @@ def render_opencode_bare(
         '        printf \'[ERROR] 未找到 opencode 运行包\\n\' >&2',
         "        return 1",
         "    fi",
-        '    _ail_opencode_run proxy "$_bin" "" "$@"',
+        f'    _ail_opencode_run proxy "$_bin" "" {"1" if standalone else "0"} "$@"',
         "}",
         "",
     ]
@@ -435,6 +535,7 @@ def render_entry(
     catalog: Catalog,
     revision: Optional[str] = None,
     skip_permissions: bool = True,
+    opencode_standalone: bool = False,
 ) -> Dict[str, str]:
     """返回 {相对路径: 内容}，包含启动脚本与附属配置文件。
 
@@ -457,9 +558,26 @@ def render_entry(
 
     out: Dict[str, str] = {}
     renderer = RENDERERS[tool]
-    out[f"{command}.sh"] = renderer(entry, target, command, revision, skip_permissions)
+    if tool == "opencode":
+        out[f"{command}.sh"] = renderer(
+            entry, target, command, revision, skip_permissions, standalone=opencode_standalone
+        )
+    else:
+        out[f"{command}.sh"] = renderer(entry, target, command, revision, skip_permissions)
 
     if tool == "codex":
         slug = f"{target.provider}-{target.plan}-{target.region}"
-        out[f"codex/{slug}/config.toml"] = render_codex_toml(entry, target)
+        codex_cfg = target.tool_block("codex") or {}
+        if codex_cfg.get("device_auth"):
+            # 复用已有工作区且走设备授权：不写任何配置文件，避免覆盖用户已有配置
+            return out
+        custom = codex_cfg.get("home")
+        if custom:
+            # 复用已有工作区（如设备授权订阅）：配置直接写到那个目录
+            base = _expand_home(custom)
+            prefix = base.replace(os.path.expanduser("~"), "~", 1)
+        else:
+            prefix = f"codex/{slug}"
+        out[f"{prefix}/config.toml"] = render_codex_toml(entry, target)
+        out[f"{prefix}/models.json"] = render_codex_models_json(entry, target)
     return out

@@ -240,6 +240,16 @@ Coding Plan 可选模型：`ark-code-latest`（路由模型）`doubao-seed-evolv
 | **OpenCode** | `~/.config/opencode/opencode.json`、`~/.local/share/opencode/auth.json` | **不隔离**，把 provider 合并进宿主的全局配置 | 见下方说明 |
 | **ZCode** | `~/.zcode/v2/provider_config.json`、`~/.zcode/cli/config.json` | **不隔离**，按其原生规则格式合并 | 见下方说明 |
 
+**Codex 的两个细节**：
+
+- 设备授权订阅（`codex-gptplus-sub`）复用已有的 `~/.codex/plus` 工作区，
+  但**不写任何配置文件**——那会覆盖用户已有的 `config.toml`
+  （里面常有 MCP 配置与项目信任设置）。模型改用命令行 `--model` 指定。
+- API 型 provider 除了 `config.toml`，还会生成一份 `models.json`
+  并通过 `model_catalog_json` 引用。Codex 只认识自家模型目录里的 slug，
+  第三方模型不在目录里时它会退回猜测的元数据（上下文窗口、输出上限都是错的）；
+  这份目录让 Codex 拿到正确的窗口信息。
+
 另外，**所有生成命令都在子 shell 中执行并 `exec` 目标二进制**，
 宿主终端的代理变量、模型变量、密钥变量一律不受影响。
 
@@ -252,11 +262,16 @@ provider 列表与会话历史。按 provider 拆目录会让它们失去宿主�
 所以这里采取**整合**策略：
 
 - **OpenCode**：把 provider 条目合并进 `~/.config/opencode/opencode.json`
-  （合并前自动备份，权限收敛 0600，只增改我们自己的条目），
-  启动命令 `opencode-{provider}` 用 `--model "<Provider>/<model>"` 选定模型。
-  密钥用 `{env:VAR}` 占位，**不落明文**。
-  注意：OpenCode v2 默认连一个**共享后台服务**，配置改动需要该服务重启才生效，
-  必要时用 `opencode --standalone` 起独立实例。
+  （合并前自动备份，权限收敛 0600，只增改我们自己的条目，同名条目直接替换，
+  最终按显示名排序），启动命令 `opencode-{provider}` 用 `--model "<Provider>/<model>"` 选定模型。
+  - `--model` 的位置随版本而变：新版本是全局 flag，v2.4.x 是 `run` 子命令的 flag。
+    运行时底座会做一次能力探测，两种都能用。
+  - 密钥有两种放法，由配置项 `opencode_secret_mode` 控制：
+    - `literal`（默认）：明文写进 `opencode.json`，与该文件里既有的 provider 一致，
+      **共享后台服务可直接使用**；
+    - `env`：写成 `{env:VAR}` 占位，密钥不进配置文件。
+      但 opencode 的共享后台服务是独立进程，拿不到 CLI 的环境变量，
+      因此这种方式下启动命令会自动加 `--standalone` 起独立实例。
 
 - **ZCode**：按其原生格式合并进 `~/.zcode/v2/provider_config.json`
   （`providerConfigRules.providerRules` + `modelConfigRules.providerModelRules`）。
@@ -375,6 +390,7 @@ OpenAI 风格（`{"data":[{"id":...}]}`）、Anthropic 风格与部分网关的
 └── security.env              # 密钥（0600，禁止提交）
 
 ~/.codex/ai/<provider>-<plan>-<region>/config.toml   # Codex provider 配置
+~/.codex/ai/<provider>-<plan>-<region>/models.json    # Codex 模型目录（model_catalog_json）
 
 # 以下两个是宿主的全局配置，我们只做"合并"，不接管：
 ~/.config/opencode/opencode.json                   # 合并 opencode provider 条目
@@ -459,8 +475,9 @@ OpenAI 风格（`{"data":[{"id":...}]}`）、Anthropic 风格与部分网关的
   模板文件是 `security.env.example`，只有占位符。
 - **生成的脚本里也没有密钥。** 脚本只写「去 `security.env` 读哪个变量名」，
   运行时才解析；密钥既不进命令行（不进 `ps`），也不进进程环境之外的任何落盘文件。
-- **OpenCode 的 provider 配置不含明文密钥。** 用 `{env:VAR}` 占位，
-  由启动脚本在子 shell 内注入。
+- **OpenCode 的密钥存放方式可切换。** 默认 `literal`（写进 `opencode.json`，
+  与该文件里既有 provider 一致，文件权限 0600）；改成 `env` 后用 `{env:VAR}` 占位，
+  密钥不进配置文件，代价是每次调用要起独立实例。
 - **ZCode 例外**：它的配置格式不支持环境变量插值，密钥只能明文写入
   `~/.zcode/v2/provider_config.json`（已强制 0600，改动前自动备份）。
   如果你不想让密钥落在那里，就不要在向导里为 ZCode 选 provider。

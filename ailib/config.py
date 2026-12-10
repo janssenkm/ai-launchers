@@ -36,6 +36,10 @@ DEFAULTS: Dict[str, Any] = {
     "no_proxy": DEFAULT_NO_PROXY,
     # 自动跳过 CLI 权限确认（与大多数国内 Coding Plan 的用法一致；不想要就设为 false）
     "skip_permissions": True,
+    # opencode 的密钥存放方式：
+    #   literal = 明文写入 opencode.json（与该文件里既有 provider 一致，共享后台服务可用）
+    #   env    = 用 {env:VAR} 占位，密钥不进配置文件；代价是每次调用需 --standalone 起独立服务
+    "opencode_secret_mode": "literal",
     "targets": [],
 }
 

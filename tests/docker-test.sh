@@ -39,6 +39,7 @@ cat > "$HOME/.config/ai-launchers/config.json" <<JSON
   "proxy": "http://127.0.0.1:65210",
   "no_proxy": "localhost,127.0.0.1,::1",
   "skip_permissions": true,
+  "opencode_secret_mode": "literal",
   "targets": [
     {"tool":"claude","target":"glm-sub-cn","command":"claude-glm-sub","index":0,"proxy":"direct","secret":"APIKEY_GLM_SUB","model":"glm-5.4","max_context":1000000,"auto_compact":512000},
     {"tool":"codex","target":"kimi-sub-cn","command":"codex-kimi-sub-cn","index":0,"proxy":"direct","secret":"APIKEY_KIMI_SUB_CN"},
@@ -73,10 +74,10 @@ p = d["providers"]["Stepfun-StepPlan(CN)"]
 print("provider   :", p["name"])
 print("baseURL    :", p["settings"]["baseURL"])
 print("apiKey     :", p["settings"]["apiKey"])
+assert p["settings"]["apiKey"] == "dummy", "literal 模式应写入密钥明文"
 print("models     :", list(p["models"])[:3])
 print("已排序     :", list(d["providers"]) == sorted(d["providers"], key=lambda s: (s.lower(), s)))
-assert "dummy" not in json.dumps(d), "opencode 配置里不该出现明文密钥"
-print("无明文密钥 : OK")
+print("literal 模式: OK")
 PY2
 python3 - <<PY2
 import json

@@ -187,7 +187,10 @@ class Deployer:
 
         launcher_names: List[str] = []
         for rel, content in sorted(files.items()):
-            if rel.startswith("codex/"):
+            if rel.startswith("~/"):
+                # 绝对目标（例如复用已有 CODEX_HOME）
+                dest = self.home / rel[2:]
+            elif rel.startswith("codex/"):
                 dest = self.home / ".codex" / "ai" / rel[len("codex/") :]
             elif rel.startswith("opencode/"):
                 dest = self.home / ".config" / "opencode" / "providers" / rel[len("opencode/") :]
@@ -324,7 +327,9 @@ class PowerShellDeployer:
 
         names: List[str] = []
         for rel, content in sorted(files.items()):
-            if rel.startswith("codex/") or rel.startswith("opencode/"):
+            if rel.startswith("~/"):
+                dest = self.home / rel[2:]
+            elif rel.startswith("codex/") or rel.startswith("opencode/"):
                 if rel.startswith("codex/"):
                     dest = self.home / ".codex" / "ai" / rel[len("codex/") :]
                 else:

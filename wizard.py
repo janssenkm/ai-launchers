@@ -287,6 +287,8 @@ def run_wizard(catalog: cat.Catalog) -> int:
 
 def build_files(catalog: cat.Catalog, cfg: Dict[str, Any], platform: str = "bash") -> Dict[str, str]:
     files: Dict[str, str] = {}
+    # 密钥用 {env:} 占位时，opencode 必须起独立实例（共享后台服务拿不到环境变量）
+    standalone_oc = str(cfg.get("opencode_secret_mode", "literal")) == "env"
     for entry in cfgmod.target_entries(cfg):
         try:
             if platform == "powershell":
@@ -305,6 +307,7 @@ def build_files(catalog: cat.Catalog, cfg: Dict[str, Any], platform: str = "bash
                         entry,
                         catalog,
                         skip_permissions=bool(cfg.get("skip_permissions", True)),
+                        opencode_standalone=standalone_oc,
                     )
                 )
         except KeyError as exc:
@@ -316,7 +319,8 @@ def build_files(catalog: cat.Catalog, cfg: Dict[str, Any], platform: str = "bash
         targets = {e["target"]: catalog.get(e["target"]) for e in oc_entries}
         targets = {k: v for k, v in targets.items() if v is not None}
         files["opencode.sh"] = rend.render_opencode_bare(
-            oc_entries, targets, rend.revision_of(oc_entries, None, "opencode")
+            oc_entries, targets, rend.revision_of(oc_entries, None, "opencode"),
+            standalone=standalone_oc,
         )
     return files
 
@@ -374,6 +378,7 @@ def apply_merges(catalog: cat.Catalog, cfg: Dict[str, Any]) -> List[str]:
     from ailib import merge
 
     secrets = secmod.read_security()
+    secret_mode = str(cfg.get("opencode_secret_mode", "literal"))
     oc_fragments = []
     zc_fragments = []
     for entry in cfgmod.target_entries(cfg):
@@ -383,7 +388,15 @@ def apply_merges(catalog: cat.Catalog, cfg: Dict[str, Any]) -> List[str]:
             continue
         secret = entry.get("secret") or target.secret
         if tool == "opencode":
-            oc_fragments.append(merge.opencode_provider_fragment(entry, target, secret))
+            oc_fragments.append(
+                merge.opencode_provider_fragment(
+                    entry,
+                    target,
+                    secret,
+                    api_key=secrets.get(secret) if secret else None,
+                    secret_mode=secret_mode,
+                )
+            )
         elif tool == "zcode":
             api_key = secrets.get(secret) if secret else None
             zc_fragments.append(merge.zcode_provider_fragment(entry, target, api_key))

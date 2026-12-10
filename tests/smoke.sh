@@ -43,11 +43,18 @@ fi
 
 echo "==> 3. 生成与分发"
 mkdir -p "$AI_LAUNCHERS_HOME"
+# 密钥文件必须在生成之前就位（opencode 整合会把密钥写进宿主配置）
+cat > "$AI_LAUNCHERS_HOME/security.env" <<'EOF'
+APIKEY_GLM_SUB="dummy-glm-key-000111"
+APIKEY_KIMI_SUB_CN="dummy-kimi-key-000222"
+APIKEY_STEPFUN_SUB_CN="dummy-step-key-000333"
+EOF
+chmod 600 "$AI_LAUNCHERS_HOME/security.env"
 cat > "$AI_LAUNCHERS_HOME/config.json" <<'JSON'
 {
   "version": 1, "proxy": "http://127.0.0.1:65210",
   "no_proxy": "localhost,127.0.0.1,::1",
-  "skip_permissions": true, "opencode_isolate_data": false,
+  "skip_permissions": true, "opencode_secret_mode": "literal",
   "targets": [
     {"tool":"claude","target":"glm-sub-cn","command":"claude-glm-sub","index":0,"proxy":"direct","secret":"APIKEY_GLM_SUB","model":"glm-5.4","max_context":1000000,"auto_compact":512000},
     {"tool":"claude","target":"glm-sub-cn","command":"claude-glm-sub-1","index":1,"proxy":"direct","secret":"APIKEY_GLM_SUB_1"},
@@ -95,15 +102,10 @@ if [ -f "$AI_LAUNCHERS_ZCODE_CONFIG" ] && grep -q "ai-launchers-glm-sub-cn" "$AI
 else
     fail "zcode provider 未整合"
 fi
-if grep -q '{env:APIKEY_STEPFUN_SUB_CN}' "$AI_LAUNCHERS_OPENCODE_CONFIG"; then
-    pass "opencode 密钥使用 {env:} 占位，不落明文"
+if grep -q 'dummy-step-key-000333' "$AI_LAUNCHERS_OPENCODE_CONFIG"; then
+    pass "opencode 密钥按 literal 模式写入宿主配置"
 else
-    fail "opencode 密钥未使用 {env:} 占位"
-fi
-if grep -q 'AIKEY_STEPFUN_SUB_CN' "$AI_LAUNCHERS_OPENCODE_CONFIG"; then
-    fail "opencode 配置里出现了明文密钥"
-else
-    pass "opencode 配置中无明文密钥"
+    fail "opencode 密钥未按 literal 模式写入"
 fi
 # 原有 provider 不应被删除
 python3 - "$AI_LAUNCHERS_OPENCODE_CONFIG" <<'PY2'
@@ -142,11 +144,6 @@ cat > "$TMP/fakebin/claude" <<'EOF'
 env | grep -E '^(ANTHROPIC_|http_proxy|https_proxy|HTTP_PROXY)' | sort
 EOF
 chmod +x "$TMP/fakebin/claude"
-cat > "$AI_LAUNCHERS_HOME/security.env" <<'EOF'
-APIKEY_GLM_SUB="dummy-glm-key-000111"
-EOF
-chmod 600 "$AI_LAUNCHERS_HOME/security.env"
-
 OUT="$(PATH="$TMP/fakebin:$PATH" bash -c '. "$HOME/.bashrc"; claude-glm-sub --version' 2>&1)"
 if echo "$OUT" | grep -q 'ANTHROPIC_BASE_URL=https://open.bigmodel.cn/api/anthropic'; then
     pass "端点注入正确"
@@ -170,8 +167,9 @@ else
 fi
 
 echo "==> 8. 缺失密钥时报错"
-OUT="$(PATH="$TMP/fakebin:$PATH" bash -c '. "$HOME/.bashrc"; claude-kimi-sub-cn --version' 2>&1 || true)"
-if echo "$OUT" | grep -q 'APIKEY_KIMI_SUB_CN'; then
+# agy-arkc-sub 的密钥没有写进 security.env，应当明确报缺失
+OUT="$(PATH="$TMP/fakebin:$PATH" bash -c '. "$HOME/.bashrc"; agy-arkc-sub --version' 2>&1 || true)"
+if echo "$OUT" | grep -q 'APIKEY_ARKC_SUB'; then
     pass "缺失密钥时给出明确提示"
 else
     fail "缺失密钥提示不明显: $OUT"

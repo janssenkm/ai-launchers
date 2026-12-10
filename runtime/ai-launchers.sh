@@ -258,26 +258,31 @@ _ail_opencode_subcommand() {
     return 1
 }
 
-# 用法: _ail_opencode_run <proxy|direct> <bin> <model> [args...]
+# 用法: _ail_opencode_run <proxy|direct> <bin> <model> <standalone 0|1> [args...]
+# standalone=1 时强制起独立实例（密钥靠环境变量注入时必需：
+# opencode 的共享后台服务进程拿不到 CLI 的环境变量）。
 _ail_opencode_run() {
-    local route="$1" bin="$2" model="$3"
-    shift 3
+    local route="$1" bin="$2" model="$3" standalone="${4:-0}"
+    shift 4 2>/dev/null || shift $#
+
+    local -a sa=()
+    [ "$standalone" = "1" ] && sa=(--standalone)
 
     if _ail_opencode_subcommand "${1:-}"; then
         if [ -n "$model" ]; then
-            _ail_run "$route" "$bin" "$1" --model "$model" "${@:2}"
+            _ail_run "$route" "$bin" "$1" "${sa[@]}" --model "$model" "${@:2}"
         else
-            _ail_run "$route" "$bin" "$@"
+            _ail_run "$route" "$bin" "$1" "${sa[@]}" "${@:2}"
         fi
         return
     fi
 
     if [ -z "$model" ]; then
-        _ail_run "$route" "$bin" "$@"
+        _ail_run "$route" "$bin" "${sa[@]}" "$@"
     elif _ail_opencode_global_model "$bin"; then
-        _ail_run "$route" "$bin" --model "$model" "$@"
+        _ail_run "$route" "$bin" "${sa[@]}" --model "$model" "$@"
     else
-        _ail_run "$route" "$bin" run --model "$model" "$@"
+        _ail_run "$route" "$bin" "${sa[@]}" run --model "$model" "$@"
     fi
 }
 
